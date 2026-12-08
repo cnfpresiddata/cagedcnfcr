@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="../valoriza.js?v=1"></script>
+<script src="../valoriza.js?v=2"></script>
 <style>
 :root{
   --azul:#00509b; --azul-2:#0a6bb5; --azul-deep:#00396e; --azul-900:#00284f;
@@ -94,7 +94,7 @@ main{max-width:1400px;width:100%;margin:0 auto;padding:16px 16px 40px;display:gr
 .cab h2{margin:0;font-size:20px;line-height:1.2}
 .cab p{margin:4px 0 0;color:var(--tx2);max-width:760px}
 .cab select{min-height:38px;padding:7px 10px;border:1px solid var(--ln2);border-radius:var(--r-sm);background:var(--sup);font-weight:500}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kpi{background:var(--sup);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px;display:grid;gap:2px;box-shadow:var(--sombra);position:relative;overflow:hidden}
 .kpi span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);font-weight:700}
 .kpi b{font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -411,11 +411,13 @@ html.rolou .bt-inicio{background:var(--azul-deep);border-color:var(--azul-deep);
     <!-- ---------- PROCESSOS ---------- -->
     <section class="vista" id="v-processos" aria-label="Processos">
       <div class="cab"><div><div class="cab-tit"><h2>Processos</h2><button class="aj" type="button" data-ajuda="processos" aria-label="Ajuda: como usar esta tela" title="Ajuda: como usar esta tela">?</button></div>
-        <p>Lista dos processos do Confea Valoriza gravados na base. O painel público lê esta base.</p></div></div>
+        <p>Lista dos processos do Confea Valoriza gravados na base. O painel público lê esta base. Números desde <b id="kDataRef">14/10/2025</b>. <a href="../valoriza/" target="_blank" rel="noopener">Página pública dos números</a></p></div></div>
       <div class="kpis">
         <div class="kpi"><div class="kpi-top"><span>Processos</span><button class="aj" type="button" data-ajuda="kProc" aria-label="Ajuda: Processos">?</button></div><b id="kProc">0</b><small>na base</small></div>
         <div class="kpi ouro"><div class="kpi-top"><span>Vagas</span><button class="aj" type="button" data-ajuda="kVagas" aria-label="Ajuda: Vagas">?</button></div><b id="kVagas">0</b><small>um salário é uma vaga</small></div>
-        <div class="kpi alerta"><div class="kpi-top"><span>Abaixo do piso</span><button class="aj" type="button" data-ajuda="kAbaixo" aria-label="Ajuda: Abaixo do piso">?</button></div><b id="kAbaixo">0</b><small id="kAbaixoPct">das vagas com piso</small></div>
+        <div class="kpi alerta"><div class="kpi-top"><span>Ações judiciais postuladas</span><button class="aj" type="button" data-ajuda="kAcoes" aria-label="Ajuda: Ações judiciais postuladas">?</button></div><b id="kAcoes">0</b><small id="kAcoesSub">ações distintas</small></div>
+        <div class="kpi alerta"><div class="kpi-top"><span>Liminares deferidas</span><button class="aj" type="button" data-ajuda="kLiminares" aria-label="Ajuda: Liminares deferidas">?</button></div><b id="kLiminares">0</b><small id="kLiminaresSub">processos</small></div>
+        <div class="kpi ouro"><div class="kpi-top"><span>Média dos salários abaixo do piso</span><button class="aj" type="button" data-ajuda="kMedia" aria-label="Ajuda: Média dos salários abaixo do piso">?</button></div><b id="kMedia">R$ 0,00</b><small id="kMediaSub">por vaga abaixo do piso</small></div>
         <div class="kpi"><div class="kpi-top"><span>Apontamentos</span><button class="aj" type="button" data-ajuda="kAvisos" aria-label="Ajuda: Apontamentos">?</button></div><b id="kAvisos">0</b><small>itens para conferir</small></div>
       </div>
       <div class="barra">
@@ -697,9 +699,14 @@ function aplicarLinhas(linhas, mudados){
   for (const l of linhas) E.leituras.set(l.id, V.lerProcesso(l, E.I));
   const r = V.montarCubo(linhas, E.ibge || []);
   contar($('#kProc'), r.meta.vlz_processos); contar($('#kVagas'), r.meta.vlz_vagas);
-  contar($('#kAbaixo'), r.meta.vlz_abaixo); contar($('#kAvisos'), r.meta.vlz_avisos);
-  const comPiso = r.cubo.piso.filter(Boolean).length;
-  $('#kAbaixoPct').textContent = comPiso ? `${nf.format(Math.round(1000 * r.meta.vlz_abaixo / comPiso) / 10)}% das ${nf.format(comPiso)} vagas com piso` : 'das vagas com piso';
+  contar($('#kAvisos'), r.meta.vlz_avisos);
+  const ind = V.indicadores(linhas, E.ibge || []);
+  contar($('#kAcoes'), ind.acoesPostuladas); contar($('#kLiminares'), ind.liminaresDeferidas);
+  $('#kAcoesSub').textContent = `em ${nf.format(ind.processosComAcao)} processos administrativos`;
+  $('#kLiminaresSub').textContent = `processos; ${nf.format(ind.liminaresCassadas)} cassadas ou revogadas depois`;
+  $('#kMedia').textContent = V.moedaBR(ind.mediaSalarioAbaixo);
+  $('#kMediaSub').textContent = `em ${nf.format(ind.vagasAbaixo)} vagas; piso médio ${V.moedaBR(ind.mediaPisoAbaixo)}`;
+  $('#kDataRef').textContent = ind.dataReferencia;
   $('#contProc').textContent = nf.format(linhas.length);
   const ufs = Array.from(new Set(linhas.map(l => l.estado).filter(Boolean))).sort();
   preencherSelect($('#fUF'), ufs, 'Todos os estados');
@@ -1340,11 +1347,19 @@ const AJUDA = {
     <p>Conta as vagas. Cada salário escrito na coluna Salário é uma vaga.</p>
     <p>Valor agora: <b>${agora('kVagas')} vagas</b>.</p>
     <div class="ex"><b>Exemplo real.</b> O processo Nº 2 (Pedro Canário/ES) tem o salário <code>R$ 2.774,67;R$ 3.699,56; respectivamente</code>. São 2 salários, então são 2 vagas: Engenheiro Ambiental e Engenheiro Agrônomo.</div>`],
-  kAbaixo: () => ['Cartão Abaixo do piso', `
-    <p>Conta as vagas com salário menor que o piso da Lei 4.950-A/1966 para a jornada da vaga.</p>
-    <p>O piso usa o salário mínimo de 2022 (R$ 1.212,00), conforme as ADPFs 53, 149 e 171 do STF: 6 salários mínimos para até 6h por dia e 1,25 salário mínimo a mais por hora diária acima de 6h. Ex.: 40h por semana são 8h por dia: 8,5 salários mínimos, R$ 10.302,00.</p>
-    <p>Valor agora: <b>${agora('kAbaixo')} vagas</b>, ${esc(agora('kAbaixoPct'))}.</p>
-    <div class="ex"><b>Exemplo real.</b> O processo Nº 1 (Cantanhede/MA) oferece Engenheiro Agrônomo, 20h, R$ 2.795,00. O piso para 20h é R$ 7.272,00. Faltam R$ 4.477,00: a vaga está abaixo do piso.</div>`],
+  kAcoes: () => ['Cartão Ações judiciais postuladas', `
+    <p>Conta os números de ação judicial distintos nos processos com situação <b>Ação Judicial Postulada</b>. Dois processos na mesma ação contam 1 ação. Um processo com duas ações conta 2.</p>
+    <p>Valor agora: <b>${agora('kAcoes')} ações</b>, ${esc(agora('kAcoesSub'))}. Números desde ${esc(agora('kDataRef'))}.</p>
+    <div class="ex"><b>Exemplo real.</b> O processo Nº 3 (Floriano/PI) tem situação Ação Judicial Postulada e um número de ação. Ele soma 1 ação.</div>`],
+  kLiminares: () => ['Cartão Liminares deferidas', `
+    <p>Conta os processos com "Liminar deferida" no campo Desdobramento. Entram também as liminares cassadas ou revogadas depois; o cartão mostra quantas são.</p>
+    <p>Valor agora: <b>${agora('kLiminares')}</b> ${esc(agora('kLiminaresSub'))}.</p>
+    <div class="ex"><b>Exemplo real.</b> O processo Nº 49 (Bom Despacho/MG) tem no Desdobramento <code>Liminar deferida.</code> Ele soma 1 liminar. Para registrar uma nova, abra o processo e escreva o mesmo texto no Desdobramento.</div>`],
+  kMedia: () => ['Cartão Média dos salários abaixo do piso', `
+    <p>Média do salário oferecido nas vagas que pagam menos que o piso da Lei 4.950-A/1966 para a jornada da vaga.</p>
+    <p>O piso usa o salário mínimo de 2022 (R$ 1.212,00), conforme as ADPFs 53, 149 e 171 do STF. Ex.: 40h por semana são 8h por dia: 8,5 salários mínimos, R$ 10.302,00.</p>
+    <p>Valor agora: <b>${agora('kMedia')}</b>, ${esc(agora('kMediaSub'))}.</p>
+    <div class="ex"><b>Exemplo real.</b> O processo Nº 1 (Cantanhede/MA) oferece Engenheiro Agrônomo, 20h, R$ 2.795,00. O piso para 20h é R$ 7.272,00. Essa vaga entra na média com R$ 2.795,00.</div>`],
   kAvisos: () => ['Cartão Apontamentos', `
     <p>Conta os itens que o sistema não leu com segurança e que pedem conferência.</p>
     <p>Valor agora: <b>${agora('kAvisos')} apontamentos</b>.</p>

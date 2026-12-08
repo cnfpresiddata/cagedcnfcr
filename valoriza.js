@@ -629,9 +629,46 @@
     return { linha: out, erros };
   }
 
+  /* ---------------- números do chefe e da comunicação (pedido de 08/12/2026) ----
+     Fonte única para o /adm e a página pública. Data de referência: 14/10/2025.
+     - Ações judiciais postuladas: números de ação (padrão CNJ) distintos nos
+       processos com situação "Ação Judicial Postulada". Dois processos na mesma
+       ação contam 1; um processo com duas ações conta 2.
+     - Liminares deferidas: processos com "liminar deferida" no desdobramento,
+       inclusive as cassadas ou revogadas depois (contadas à parte).
+     - Média dos salários abaixo do piso: média do salário das vagas abaixo do
+       piso da Lei 4.950-A, com o piso médio e a diferença média dessas vagas. */
+  const DATA_REFERENCIA = '14/10/2025';
+  function indicadores(linhas, ibge) {
+    const I = indiceIbge(ibge || []);
+    const acoes = new Set();
+    let processos = 0, procAcao = 0, liminares = 0, liminaresCaidas = 0, nAb = 0, somaSal = 0, somaPiso = 0;
+    for (const r of linhas) {
+      const p = lerProcesso(r, I);
+      if (p.ignorado) continue;
+      processos++;
+      if (busca('acao judicial postulada', vsa(r.status))) {
+        procAcao++;
+        const nums = (vt(r.judicial) || '').match(new RegExp(RE_CNJ, 'g'));
+        if (nums && nums.length) nums.forEach(n => acoes.add(n));
+        else acoes.add('processo:' + vt(r.processo));
+      }
+      const d = vsa(r.desdobramento);
+      if (busca('liminar deferida', d)) { liminares++; if (busca('cassad|revogad', d)) liminaresCaidas++; }
+      for (const v of p.vagas) if (v.piso && v.salario < v.piso) { nAb++; somaSal += v.salario; somaPiso += v.piso; }
+    }
+    return {
+      dataReferencia: DATA_REFERENCIA, processos, processosComAcao: procAcao, acoesPostuladas: acoes.size,
+      liminaresDeferidas: liminares, liminaresCassadas: liminaresCaidas, vagasAbaixo: nAb,
+      mediaSalarioAbaixo: nAb ? round2(somaSal / nAb) : 0, mediaPisoAbaixo: nAb ? round2(somaPiso / nAb) : 0,
+      mediaDiferenca: nAb ? round2((somaPiso - somaSal) / nAb) : 0,
+    };
+  }
+
   const api = {
     CAMPOS, ROTULOS, SM_BASE_PISO, campoDoCabecalho, chaveCab, normTexto, normSalario, normalizarLinha,
     lerProcesso, montarCubo, indiceIbge, casarMun, piso4950a, jornadaDiaria, round2, fixo, milhar2, moedaBR,
+    indicadores, DATA_REFERENCIA,
     _int: { salarios, jornadas, cargos, jornadasRotuladas, chaveMun, parecidos, ratio, situacao, desdobramento, judicial, tipoOrgao, esfera, modalidades, vt, vtn, vsa },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

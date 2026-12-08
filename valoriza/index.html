@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Confea Valoriza · Números</title>
+<link rel="icon" href="../adm/brasao.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="../valoriza.js?v=2"></script>
+<style>
+:root{
+  --azul:#00509b; --azul-deep:#00396e; --ouro:#ba9705;
+  --bg:#eef2f7; --sup:#fff; --sup-2:#f6f9fc; --tx:#162536; --tx2:#4c6072; --tx3:#7d8fa0;
+  --ln:#dde6ef; --ln2:#c9d5e2; --verm:#b3261e; --verde:#1d7a45;
+  --r:10px; --r-sm:7px; --sombra:0 1px 2px rgba(16,37,62,.06),0 4px 14px rgba(16,37,62,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+a{color:var(--azul)}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+.bt{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:8px 14px;border-radius:var(--r-sm);border:1px solid var(--ln2);background:var(--sup);font-weight:600;white-space:nowrap}
+.bt:hover{border-color:var(--azul);color:var(--azul)}
+.bt.pri{background:var(--azul-deep);border-color:var(--azul-deep);color:#fff}
+.topo{position:sticky;top:0;z-index:20;background:var(--sup);border-bottom:1px solid var(--ln)}
+.topo-in{max-width:1200px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:14px;min-width:0}
+.marca img{height:30px;width:auto}
+.marca-tx{display:grid;line-height:1.15;border-left:1px solid var(--ln);padding-left:14px;min-width:0}
+.marca-tx span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ouro);font-weight:700}
+.marca-tx b{font-size:15px}
+main{max-width:1200px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.cab h1{margin:0;font-size:22px;line-height:1.2}
+.cab p{margin:4px 0 0;color:var(--tx2);max-width:820px}
+.faixa{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--sup);border:1px solid var(--ln);border-radius:var(--r);padding:10px 14px}
+.faixa .ref{color:var(--tx2)}
+.faixa .ref b{color:var(--tx)}
+.faixa select{min-height:38px;padding:7px 10px;border:1px solid var(--ln2);border-radius:var(--r-sm);background:var(--sup);font-weight:500;min-width:200px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{background:var(--sup);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px;display:grid;gap:2px;box-shadow:var(--sombra);position:relative;overflow:hidden;align-content:start}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--azul)}
+.kpi.alerta::before{background:var(--verm)}
+.kpi.ouro::before{background:var(--ouro)}
+.kpi-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.kpi span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);font-weight:700}
+.kpi b{font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--tx2)}
+.aj{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--ln2);background:var(--sup-2);color:var(--azul);font-weight:700;font-size:12px;display:grid;place-items:center;padding:0}
+.aj:hover{border-color:var(--azul)}
+.quadro{background:var(--sup);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sombra);overflow:hidden}
+.quadro-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--ln)}
+.quadro-cab h2{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.quadro-cab input{min-height:38px;padding:7px 11px;border:1px solid var(--ln2);border-radius:var(--r-sm);width:min(360px,100%)}
+.rolagem{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);background:var(--sup-2);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover{background:#f3f7fb}
+#tUF tbody tr{cursor:pointer}
+#tUF tbody tr.sel{background:#e7f0f8}
+.etq{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--sup-2);border:1px solid var(--ln);font-size:12px;white-space:nowrap}
+.mais{padding:10px 14px;display:flex;justify-content:center}
+.info{color:var(--tx2);font-size:13px}
+.erro{background:#fdeceb;border:1px solid #e7b9b5;color:var(--verm);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rodape{text-align:center;color:var(--tx3);font-size:12px;padding:8px 16px 24px}
+/* janela central de ajuda */
+.veu{position:fixed;inset:0;z-index:50;background:rgba(10,25,45,.45);display:grid;place-items:center;padding:16px}
+.janela{background:var(--sup);border-radius:12px;max-width:560px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:18px 20px;box-shadow:0 20px 50px rgba(0,20,45,.35)}
+.janela h3{margin:0 0 8px;font-size:17px}
+.janela p{margin:0 0 10px}
+.janela .ex{background:var(--sup-2);border-left:3px solid var(--ouro);padding:8px 10px;border-radius:6px;margin-bottom:10px}
+.janela .acoes{display:flex;justify-content:flex-end}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){
+  .kpis{grid-template-columns:1fr}
+  .marca img{height:24px}
+  .faixa select{width:100%}
+  .tab-proc thead{display:none}
+  .tab-proc tr{display:grid;grid-template-columns:1fr;padding:8px 0;border-bottom:1px solid var(--ln)}
+  .tab-proc td{border:0;padding:3px 12px}
+  .tab-proc td[data-l]::before{content:attr(data-l)": ";color:var(--tx3);font-size:12px}
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <div class="marca">
+      <img src="../adm/marca-confea-crea.png" alt="Confea e Crea" width="696" height="120">
+      <div class="marca-tx"><span>Confea Valoriza</span><b>Números das denúncias</b></div>
+    </div>
+    <a class="bt" href="../">Painel completo</a>
+  </div>
+</header>
+
+<main>
+  <div class="cab">
+    <h1>Concursos públicos abaixo do piso da engenharia</h1>
+    <p>Denúncias recebidas pelo Confea Valoriza contra editais que pagam menos que o salário mínimo profissional da Lei 4.950-A/1966. Os números saem direto da base que a equipe do Confea atualiza.</p>
+  </div>
+
+  <div class="faixa">
+    <div class="ref">Números desde <b id="dataRef">14/10/2025</b> · Última atualização da base: <b id="atualizado">carregando…</b></div>
+    <select id="fUF" aria-label="Estado"><option value="">Todos os estados</option></select>
+  </div>
+
+  <div class="erro" id="erro" hidden><span id="erroMsg">Não foi possível ler a base.</span><button class="bt" id="btTentar" type="button">Tentar de novo</button></div>
+
+  <div class="kpis">
+    <div class="kpi alerta"><div class="kpi-top"><span>Ações judiciais postuladas</span><button class="aj" type="button" data-ajuda="acoes" aria-label="Ajuda: Ações judiciais postuladas">?</button></div><b id="kAcoes">…</b><small id="kAcoesSub"></small></div>
+    <div class="kpi alerta"><div class="kpi-top"><span>Liminares deferidas</span><button class="aj" type="button" data-ajuda="liminares" aria-label="Ajuda: Liminares deferidas">?</button></div><b id="kLiminares">…</b><small id="kLiminaresSub"></small></div>
+    <div class="kpi ouro"><div class="kpi-top"><span>Média dos salários abaixo do piso</span><button class="aj" type="button" data-ajuda="media" aria-label="Ajuda: Média dos salários abaixo do piso">?</button></div><b id="kMedia">…</b><small id="kMediaSub"></small></div>
+    <div class="kpi"><div class="kpi-top"><span>Processos administrativos</span><button class="aj" type="button" data-ajuda="processos" aria-label="Ajuda: Processos administrativos">?</button></div><b id="kProc">…</b><small id="kProcSub"></small></div>
+  </div>
+
+  <section class="quadro" aria-labelledby="titUF">
+    <div class="quadro-cab"><h2 id="titUF">Por estado <button class="aj" type="button" data-ajuda="estados" aria-label="Ajuda: Por estado">?</button></h2><span class="info">Clique em um estado para filtrar a página.</span></div>
+    <div class="rolagem"><table id="tUF"><thead><tr><th>Estado</th><th class="n">Processos</th><th class="n">Ações judiciais postuladas</th><th class="n">Liminares deferidas</th><th class="n">Média dos salários abaixo do piso</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="quadro" aria-labelledby="titProc">
+    <div class="quadro-cab"><h2 id="titProc">Processos <button class="aj" type="button" data-ajuda="lista" aria-label="Ajuda: Processos">?</button></h2>
+      <input id="fBusca" type="search" placeholder="Buscar por cidade, órgão, processo ou ação" aria-label="Buscar"></div>
+    <div class="rolagem"><table class="tab-proc" id="tProc"><thead><tr><th>Nº</th><th>Cidade</th><th>Órgão</th><th>Situação</th><th>Ação judicial</th><th>Desdobramento</th></tr></thead><tbody></tbody></table></div>
+    <div class="mais"><span class="info" id="infoLista"></span>&nbsp;<button class="bt" id="btMais" type="button" hidden>Mostrar mais</button></div>
+  </section>
+</main>
+<p class="rodape">Confea · Comitê Gestor de Valorização Profissional. Desenvolvido por Alexandre Borsato e Bruno Lima.</p>
+
+<div class="veu" id="veu" hidden><div class="janela" role="dialog" aria-modal="true" aria-labelledby="janTit"><h3 id="janTit"></h3><div id="janCorpo"></div><div class="acoes"><button class="bt pri" id="janFechar" type="button">Fechar</button></div></div></div>
+
+<script>
+(function(){
+'use strict';
+const V = window.Valoriza;
+const URL_SB = 'https://rmjlqngrfgorhcwaarou.supabase.co';
+const CHAVE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtamxxbmdyZmdvcmhjd2Fhcm91Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1NTI4NjIsImV4cCI6MjEwMjEyODg2Mn0.sQazP8j9mxG7iXP66_2PXWZmE7sSCk0KXcu_SLs4H_c';
+const H = { apikey: CHAVE, Authorization: 'Bearer ' + CHAVE, 'Accept-Profile': 'caged' };
+const COLS = 'numero,processo,cidade,estado,orgao,cargo,jornada,salario,status,judicial,desdobramento,atualizado_em';
+const $ = s => document.querySelector(s);
+const nf = new Intl.NumberFormat('pt-BR');
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const E = { linhas: [], uf: '', busca: '', limite: 50 };
+
+// leitura paginada, com nova tentativa em falha de rede
+async function lerBase(){
+  const out = []; const passo = 1000;
+  for (let ini = 0; ; ini += passo){
+    let r, tent = 0;
+    while (true){
+      try { r = await fetch(`${URL_SB}/rest/v1/valoriza_processos?select=${COLS}&order=numero.asc`, { headers: { ...H, Range: `${ini}-${ini + passo - 1}` } });
+        if (r.ok) break; throw new Error('HTTP ' + r.status);
+      } catch (e){ if (++tent >= 3) throw e; await new Promise(ok => setTimeout(ok, 800 * tent)); }
+    }
+    const lote = await r.json(); out.push(...lote);
+    if (lote.length < passo) return out;
+  }
+}
+
+function filtradas(){ return E.uf ? E.linhas.filter(l => l.estado === E.uf) : E.linhas; }
+
+function desenharCartoes(){
+  const ind = V.indicadores(filtradas());
+  $('#dataRef').textContent = ind.dataReferencia;
+  $('#kAcoes').textContent = nf.format(ind.acoesPostuladas);
+  $('#kAcoesSub').textContent = `em ${nf.format(ind.processosComAcao)} processos administrativos`;
+  $('#kLiminares').textContent = nf.format(ind.liminaresDeferidas);
+  $('#kLiminaresSub').textContent = `processos; ${nf.format(ind.liminaresCassadas)} cassadas ou revogadas depois`;
+  $('#kMedia').textContent = V.moedaBR(ind.mediaSalarioAbaixo);
+  $('#kMediaSub').textContent = ind.vagasAbaixo ? `em ${nf.format(ind.vagasAbaixo)} vagas; piso médio ${V.moedaBR(ind.mediaPisoAbaixo)}; faltam ${V.moedaBR(ind.mediaDiferenca)} por vaga` : 'nenhuma vaga abaixo do piso';
+  $('#kProc').textContent = nf.format(ind.processos);
+  $('#kProcSub').textContent = E.uf ? `em ${E.uf}` : 'denúncias na base';
+}
+
+function desenharEstados(){
+  const ufs = Array.from(new Set(E.linhas.map(l => l.estado).filter(Boolean))).sort();
+  const linhas = ufs.map(uf => ({ uf, ind: V.indicadores(E.linhas.filter(l => l.estado === uf)) }))
+    .sort((a, b) => b.ind.acoesPostuladas - a.ind.acoesPostuladas || b.ind.processos - a.ind.processos || a.uf.localeCompare(b.uf));
+  $('#tUF tbody').innerHTML = linhas.map(({ uf, ind }) => `<tr data-uf="${uf}" class="${uf === E.uf ? 'sel' : ''}"><td><b>${uf}</b></td><td class="n">${nf.format(ind.processos)}</td><td class="n">${nf.format(ind.acoesPostuladas)}</td><td class="n">${nf.format(ind.liminaresDeferidas)}</td><td class="n">${ind.vagasAbaixo ? V.moedaBR(ind.mediaSalarioAbaixo) : '-'}</td></tr>`).join('');
+  const sel = $('#fUF');
+  if (sel.options.length === 1) for (const uf of ufs) sel.add(new Option(uf, uf));
+  sel.value = E.uf;
+}
+
+function desenharLista(){
+  const q = V._int.vsa(E.busca);
+  const lista = filtradas().filter(l => !q || V._int.vsa([l.numero, l.processo, l.cidade, l.estado, l.orgao, l.judicial].join(' ')).includes(q));
+  const vis = lista.slice(0, E.limite);
+  $('#tProc tbody').innerHTML = vis.map(l => `<tr><td data-l="Nº">${l.numero}</td><td data-l="Cidade">${esc(l.cidade)}${l.estado ? '/' + esc(l.estado) : ''}</td><td data-l="Órgão">${esc(l.orgao)}</td><td data-l="Situação"><span class="etq">${esc(V._int.situacao(l.status))}</span></td><td data-l="Ação judicial">${esc(l.judicial || '-')}</td><td data-l="Desdobramento">${esc(l.desdobramento || '-')}</td></tr>`).join('')
+    || '<tr><td colspan="6">Nenhum processo encontrado.</td></tr>';
+  $('#infoLista').textContent = `${nf.format(vis.length)} de ${nf.format(lista.length)} processos`;
+  $('#btMais').hidden = vis.length >= lista.length;
+}
+
+function desenhar(){ desenharCartoes(); desenharEstados(); desenharLista(); }
+
+async function carregar(){
+  $('#erro').hidden = true;
+  try {
+    E.linhas = await lerBase();
+    const ult = E.linhas.reduce((m, l) => l.atualizado_em > m ? l.atualizado_em : m, '');
+    $('#atualizado').textContent = ult ? new Date(ult).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+    desenhar();
+  } catch (e){
+    console.error('[valoriza] leitura da base falhou', e);
+    $('#erroMsg').textContent = 'Não foi possível ler a base agora. Verifique a conexão e tente de novo.';
+    $('#erro').hidden = false;
+  }
+}
+
+$('#fUF').addEventListener('change', e => { E.uf = e.target.value; E.limite = 50; desenhar(); });
+$('#tUF').addEventListener('click', e => { const tr = e.target.closest('tr[data-uf]'); if (!tr) return; E.uf = E.uf === tr.dataset.uf ? '' : tr.dataset.uf; E.limite = 50; desenhar(); });
+$('#fBusca').addEventListener('input', e => { E.busca = e.target.value; E.limite = 50; desenharLista(); });
+$('#btMais').addEventListener('click', () => { E.limite += 100; desenharLista(); });
+$('#btTentar').addEventListener('click', carregar);
+
+// ajuda em janela central: fecha com clique fora (apertar e soltar no véu), Esc ou Fechar
+const AJUDA = {
+  acoes: ['Ações judiciais postuladas', `<p>Conta os números de ação judicial distintos nos processos com situação "Ação Judicial Postulada". Dois processos na mesma ação contam 1 ação. Um processo com duas ações conta 2.</p><div class="ex">Exemplo real: o processo Nº 3 (Floriano/PI) tem a ação 1008288-94.2025.4.01.4003. Ele soma 1 ação.</div>`],
+  liminares: ['Liminares deferidas', `<p>Conta os processos com liminar deferida pela Justiça. Entram também as liminares cassadas ou revogadas depois; o cartão mostra quantas são.</p><div class="ex">Exemplo real: o processo Nº 49 (Bom Despacho/MG) teve liminar deferida. Ele soma 1 liminar.</div>`],
+  media: ['Média dos salários abaixo do piso', `<p>Média do salário oferecido nas vagas que pagam menos que o piso da Lei 4.950-A/1966 para a jornada da vaga. O cartão mostra também o piso médio dessas vagas e quanto falta, em média, por vaga.</p><p>O piso usa o salário mínimo de 2022 (R$ 1.212,00), conforme as ADPFs 53, 149 e 171 do STF. Ex.: 40h por semana são 8h por dia: 8,5 salários mínimos, R$ 10.302,00.</p><div class="ex">Exemplo real: o processo Nº 1 (Cantanhede/MA) oferece Engenheiro Agrônomo, 20h, R$ 2.795,00. O piso para 20h é R$ 7.272,00. Essa vaga entra na média com R$ 2.795,00.</div>`],
+  processos: ['Processos administrativos', `<p>Conta as denúncias registradas na base. Cada denúncia é um processo administrativo do Confea.</p>`],
+  estados: ['Por estado', `<p>Os mesmos números dos cartões, separados pelo estado do órgão denunciado. A tabela começa pelos estados com mais ações judiciais postuladas. Clique em um estado para filtrar a página; clique de novo para voltar a todos.</p>`],
+  lista: ['Processos', `<p>Lista das denúncias, com a situação, o número da ação judicial e o desdobramento registrados pela equipe do Confea. Use a busca para achar uma cidade, um órgão ou um número de ação.</p>`],
+};
+let apertouNoVeu = false;
+function abrir(chave){ const [t, c] = AJUDA[chave]; $('#janTit').textContent = t; $('#janCorpo').innerHTML = c; $('#veu').hidden = false; $('#janFechar').focus(); }
+function fechar(){ $('#veu').hidden = true; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-ajuda]'); if (b){ e.stopPropagation(); abrir(b.dataset.ajuda); } });
+$('#veu').addEventListener('pointerdown', e => { apertouNoVeu = e.target === e.currentTarget; });
+$('#veu').addEventListener('pointerup', e => { if (apertouNoVeu && e.target === e.currentTarget) fechar(); apertouNoVeu = false; });
+$('#janFechar').addEventListener('click', fechar);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#veu').hidden) fechar(); });
+
+carregar();
+})();
+</script>
+</body>
+</html>

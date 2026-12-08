@@ -4,6 +4,7 @@
 |---|---|
 | Painel | https://cnfpresiddata.github.io/cagedcnfcr/ |
 | Administração do Confea Valoriza | https://cnfpresiddata.github.io/cagedcnfcr/adm/ |
+| Números do Confea Valoriza (página pública) | https://cnfpresiddata.github.io/cagedcnfcr/valoriza/ |
 | Banco | Supabase `rmjlqngrfgorhcwaarou` (banco único CONFEA), schema `caged` |
 | Desenvolvido por | Alexandre Borsato e Bruno Lima |
 
@@ -64,6 +65,18 @@ Opções do script: `--manter-caged`, `--ensaio` (grava, confere e descarta), `-
 - **Ajuda**: botão "?" em cada tela, em cada cartão de número e em cada bloco do editor, com exemplos reais da base.
 - **Início**: botão fixo no topo; volta à lista de processos com rolagem suave.
 
+## Números do Confea Valoriza (`/valoriza`)
+
+Página pública, sem login, para enviar a quem pede os números (chefia e comunicação). Lê a base `caged.valoriza_processos` a cada abertura, então mostra sempre o que está gravado.
+
+- Cartões: ações judiciais postuladas, liminares deferidas, média dos salários abaixo do piso e processos. Data de referência inicial: 14/10/2025.
+- Tabela por estado (clique filtra a página) e lista dos processos com busca.
+- Os números saem de `Valoriza.indicadores()` em `valoriza.js`, a mesma função dos cartões do /adm:
+  - ações judiciais postuladas: números de ação (padrão CNJ) distintos nos processos com situação "Ação Judicial Postulada";
+  - liminares deferidas: processos com "liminar deferida" no desdobramento, inclusive as cassadas ou revogadas depois (mostradas à parte);
+  - média dos salários abaixo do piso: média do salário das vagas abaixo do piso da Lei 4.950-A, com o piso médio e a diferença média.
+- No /adm, o cartão "Abaixo do piso" saiu (todas as vagas da base estão abaixo do piso) e deram lugar a esses três cartões.
+
 ## Interface do painel
 
 - Tudo o que abre por clique (filtros de UF, município e famílias, botão "i", ajuda "?") aparece numa janela no centro, com as mesmas regras de fechamento do /adm.
@@ -76,3 +89,4 @@ Opções do script: `--manter-caged`, `--ensaio` (grava, confere e descarta), `-
 |---|---|---|---|
 | 22/11/2026 | 3.4.0 | Bruno-LSO | Dados no Supabase; administração do Confea Valoriza em /adm; pipeline grava no banco. |
 | 22/11/2026 | 3.5.0 | Bruno-LSO | Janelas centrais; estado e município do IBGE com busca; ajuda "?" com exemplos; botão Início; layout sem sobreposição; crédito a Alexandre Borsato e Bruno Lima. |
+| 08/12/2026 | 3.6.0 | Bruno-LSO | Pedido do Fernando: cartões de ações judiciais postuladas, liminares deferidas e média dos salários abaixo do piso no /adm, no lugar de Abaixo do piso; data de referência 14/10/2025; página pública /valoriza com os números sempre lidos da base. |
