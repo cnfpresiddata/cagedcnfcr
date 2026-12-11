@@ -665,10 +665,70 @@
     };
   }
 
+  /* ---------------- denúncias recebidas (pedido de 11/12/2026) ------------------
+     Total informado pela equipe, sem processos por trás. Chega de dois jeitos:
+     pela janela "Alterar" do /adm ou por uma linha acima do cabeçalho da planilha,
+     como "Denúncias recebidas (desde 14/10/2025): 902". */
+  const OBRIGATORIAS = ['numero', 'processo', 'cidade', 'estado', 'orgao', 'salario'];
+  // posição da linha do cabeçalho entre as 20 primeiras; -1 se nenhuma tem as colunas obrigatórias
+  function acharCabecalho(brutas) {
+    for (let i = 0; i < Math.min(20, brutas.length); i++) {
+      const campos = (brutas[i] || []).map(h => vazio(h) ? null : campoDoCabecalho(String(h)));
+      if (OBRIGATORIAS.every(c => campos.includes(c))) return i;
+    }
+    return -1;
+  }
+  const colLetra = c => { let s = ''; for (c++; c > 0; c = Math.floor((c - 1) / 26)) s = String.fromCharCode(65 + (c - 1) % 26) + s; return s; };
+  const dataBR = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+  function dataISO(br) {
+    const m = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/.exec(br || '');
+    if (!m) return null;
+    const d = +m[1], me = +m[2], a = +m[3], t = new Date(Date.UTC(a, me - 1, d));
+    if (t.getUTCFullYear() !== a || t.getUTCMonth() !== me - 1 || t.getUTCDate() !== d) return null;
+    return `${m[3]}-${String(me).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  // lê o total nas linhas acima do cabeçalho; devolve null se a planilha não fala em denúncias recebidas
+  function lerDenuncias(linhasAcima) {
+    for (let r = 0; r < linhasAcima.length; r++) {
+      const linha = linhasAcima[r] || [];
+      for (let c = 0; c < linha.length; c++) {
+        const v = linha[c];
+        if (typeof v !== 'string' || !/denuncias? recebidas?/.test(vsa(v))) continue;
+        const data = v.match(/\d{1,2}\/\d{1,2}\/\d{4}/);
+        const m = v.replace(/\d{1,2}\/\d{1,2}\/\d{2,4}/g, ' ').match(/\d{1,3}(?:\.\d{3})+|\d+/);
+        let total = m ? parseInt(m[0].replace(/\./g, ''), 10) : null;
+        if (total === null) { // número na célula ao lado
+          const prox = linha.slice(c + 1).find(x => !vazio(x) && String(x).trim() !== '');
+          if (typeof prox === 'number' && Number.isInteger(prox) && prox >= 0) total = prox;
+          else if (typeof prox === 'string' && /^\s*(\d{1,3}(\.\d{3})+|\d+)\s*$/.test(prox)) total = parseInt(prox.replace(/\D/g, ''), 10);
+        }
+        return { total, desde: data ? dataISO(data[0]) : null, celula: colLetra(c) + (r + 1), texto: normTexto(v) };
+      }
+    }
+    return null;
+  }
+  // mensagem de 2 linhas para enviar: números do Brasil e o link da página pública
+  function mensagem(ind, resumo, link) {
+    const n = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const pl = (x, um, varios) => `${n(x)} ${x === 1 ? um : varios}`;
+    const partes = [];
+    const den = resumo ? resumo.denuncias_recebidas : null;
+    if (den !== null && den !== undefined) {
+      const desde = dataBR(resumo.denuncias_desde);
+      partes.push(pl(den, 'denúncia recebida', 'denúncias recebidas') + (desde && desde !== ind.dataReferencia ? ` (desde ${desde})` : ''));
+    }
+    partes.push(pl(ind.processos, 'processo administrativo', 'processos administrativos'),
+      pl(ind.acoesPostuladas, 'ação judicial postulada', 'ações judiciais postuladas'),
+      pl(ind.liminaresDeferidas, 'liminar deferida', 'liminares deferidas'));
+    const lista = partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1];
+    const media = ind.vagasAbaixo ? ` Média dos salários abaixo do piso: ${moedaBR(ind.mediaSalarioAbaixo)}.` : '';
+    return `Confea Valoriza, desde ${ind.dataReferencia}: ${lista}.${media}\n${link}`;
+  }
+
   const api = {
     CAMPOS, ROTULOS, SM_BASE_PISO, campoDoCabecalho, chaveCab, normTexto, normSalario, normalizarLinha,
     lerProcesso, montarCubo, indiceIbge, casarMun, piso4950a, jornadaDiaria, round2, fixo, milhar2, moedaBR,
-    indicadores, DATA_REFERENCIA,
+    indicadores, DATA_REFERENCIA, acharCabecalho, lerDenuncias, mensagem, dataBR, dataISO,
     _int: { salarios, jornadas, cargos, jornadasRotuladas, chaveMun, parecidos, ratio, situacao, desdobramento, judicial, tipoOrgao, esfera, modalidades, vt, vtn, vsa },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

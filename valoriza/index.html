@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="../valoriza.js?v=2"></script>
+<script src="../valoriza.js?v=3"></script>
 <style>
 :root{
   --azul:#00509b; --azul-deep:#00396e; --ouro:#ba9705;
@@ -49,6 +49,11 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px
 .kpi span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);font-weight:700}
 .kpi b{font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
 .kpi small{color:var(--tx2)}
+.kpi.den{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px}
+.kpi.den .den-n{display:grid;gap:2px}
+.kpi.den small{flex:1 1 220px;min-width:0}
+.faixa-ac{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bt.disc{min-height:30px;padding:4px 10px;font-size:12.5px;font-weight:500;color:var(--tx2);background:transparent}
 .aj{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--ln2);background:var(--sup-2);color:var(--azul);font-weight:700;font-size:12px;display:grid;place-items:center;padding:0}
 .aj:hover{border-color:var(--azul)}
 .quadro{background:var(--sup);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sombra);overflow:hidden}
@@ -106,12 +111,14 @@ tbody tr:hover{background:#f3f7fb}
 
   <div class="faixa">
     <div class="ref">Números desde <b id="dataRef">14/10/2025</b> · Última atualização da base: <b id="atualizado">carregando…</b></div>
-    <select id="fUF" aria-label="Estado"><option value="">Todos os estados</option></select>
+    <div class="faixa-ac"><button class="bt disc" id="btCopiar" type="button" title="Copia os números do Brasil e o link desta página, em 2 linhas">Copiar mensagem</button>
+      <select id="fUF" aria-label="Estado"><option value="">Todos os estados</option></select></div>
   </div>
 
   <div class="erro" id="erro" hidden><span id="erroMsg">Não foi possível ler a base.</span><button class="bt" id="btTentar" type="button">Tentar de novo</button></div>
 
   <div class="kpis">
+    <div class="kpi den" id="cDen" hidden><div class="den-n"><div class="kpi-top"><span>Denúncias recebidas</span><button class="aj" type="button" data-ajuda="denuncias" aria-label="Ajuda: Denúncias recebidas">?</button></div><b id="kDen">…</b></div><small id="kDenSub"></small></div>
     <div class="kpi alerta"><div class="kpi-top"><span>Ações judiciais postuladas</span><button class="aj" type="button" data-ajuda="acoes" aria-label="Ajuda: Ações judiciais postuladas">?</button></div><b id="kAcoes">…</b><small id="kAcoesSub"></small></div>
     <div class="kpi alerta"><div class="kpi-top"><span>Liminares deferidas</span><button class="aj" type="button" data-ajuda="liminares" aria-label="Ajuda: Liminares deferidas">?</button></div><b id="kLiminares">…</b><small id="kLiminaresSub"></small></div>
     <div class="kpi ouro"><div class="kpi-top"><span>Média dos salários abaixo do piso</span><button class="aj" type="button" data-ajuda="media" aria-label="Ajuda: Média dos salários abaixo do piso">?</button></div><b id="kMedia">…</b><small id="kMediaSub"></small></div>
@@ -145,7 +152,8 @@ const COLS = 'numero,processo,cidade,estado,orgao,cargo,jornada,salario,status,j
 const $ = s => document.querySelector(s);
 const nf = new Intl.NumberFormat('pt-BR');
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const E = { linhas: [], uf: '', busca: '', limite: 50 };
+const LINK = 'https://cnfpresiddata.github.io/cagedcnfcr/valoriza/';
+const E = { linhas: [], resumo: null, uf: '', busca: '', limite: 50 };
 
 // leitura paginada, com nova tentativa em falha de rede
 async function lerBase(){
@@ -162,10 +170,25 @@ async function lerBase(){
   }
 }
 
+// total de denúncias recebidas, informado pela equipe; sem ele o cartão não aparece
+async function lerResumo(){
+  try {
+    const r = await fetch(`${URL_SB}/rest/v1/valoriza_resumo?select=denuncias_recebidas,denuncias_desde,atualizado_em&id=eq.1`, { headers: H });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return (await r.json())[0] || null;
+  } catch (e){ console.error('[valoriza] leitura do total de denúncias recebidas falhou', e); return null; }
+}
+
 function filtradas(){ return E.uf ? E.linhas.filter(l => l.estado === E.uf) : E.linhas; }
 
 function desenharCartoes(){
   const ind = V.indicadores(filtradas());
+  const den = E.resumo && E.resumo.denuncias_recebidas !== null && E.resumo.denuncias_recebidas !== undefined;
+  $('#cDen').hidden = !den;
+  if (den){
+    $('#kDen').textContent = nf.format(E.resumo.denuncias_recebidas);
+    $('#kDenSub').textContent = `desde ${V.dataBR(E.resumo.denuncias_desde)}; total do Brasil, informado pela equipe do Confea Valoriza` + (E.uf ? '; sem divisão por estado' : '');
+  }
   $('#dataRef').textContent = ind.dataReferencia;
   $('#kAcoes').textContent = nf.format(ind.acoesPostuladas);
   $('#kAcoesSub').textContent = `em ${nf.format(ind.processosComAcao)} processos administrativos`;
@@ -174,7 +197,7 @@ function desenharCartoes(){
   $('#kMedia').textContent = V.moedaBR(ind.mediaSalarioAbaixo);
   $('#kMediaSub').textContent = ind.vagasAbaixo ? `em ${nf.format(ind.vagasAbaixo)} vagas; piso médio ${V.moedaBR(ind.mediaPisoAbaixo)}; faltam ${V.moedaBR(ind.mediaDiferenca)} por vaga` : 'nenhuma vaga abaixo do piso';
   $('#kProc').textContent = nf.format(ind.processos);
-  $('#kProcSub').textContent = E.uf ? `em ${E.uf}` : 'denúncias na base';
+  $('#kProcSub').textContent = E.uf ? `em ${E.uf}` : 'processos na base';
 }
 
 function desenharEstados(){
@@ -202,8 +225,9 @@ function desenhar(){ desenharCartoes(); desenharEstados(); desenharLista(); }
 async function carregar(){
   $('#erro').hidden = true;
   try {
-    E.linhas = await lerBase();
-    const ult = E.linhas.reduce((m, l) => l.atualizado_em > m ? l.atualizado_em : m, '');
+    [E.linhas, E.resumo] = await Promise.all([lerBase(), lerResumo()]);
+    let ult = E.linhas.reduce((m, l) => l.atualizado_em > m ? l.atualizado_em : m, '');
+    if (E.resumo && E.resumo.denuncias_recebidas !== null && E.resumo.atualizado_em && new Date(E.resumo.atualizado_em) > new Date(ult || 0)) ult = E.resumo.atualizado_em;
     $('#atualizado').textContent = ult ? new Date(ult).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '-';
     desenhar();
   } catch (e){
@@ -219,14 +243,30 @@ $('#fBusca').addEventListener('input', e => { E.busca = e.target.value; E.limite
 $('#btMais').addEventListener('click', () => { E.limite += 100; desenharLista(); });
 $('#btTentar').addEventListener('click', carregar);
 
+// mensagem de 2 linhas: números do Brasil (sem o filtro de estado) e o link desta página
+async function copiar(texto){
+  try { await navigator.clipboard.writeText(texto); return true; } catch (e){}
+  const a = document.createElement('textarea'); a.value = texto; a.style.position = 'fixed'; a.style.opacity = '0';
+  document.body.appendChild(a); a.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e){ console.error('[valoriza] cópia falhou', e); }
+  a.remove(); return ok;
+}
+$('#btCopiar').addEventListener('click', async () => {
+  if (!E.linhas.length) return;
+  const b = $('#btCopiar'), ok = await copiar(V.mensagem(V.indicadores(E.linhas), E.resumo, LINK));
+  b.textContent = ok ? 'Mensagem copiada' : 'Não foi possível copiar';
+  clearTimeout(E.tCopia); E.tCopia = setTimeout(() => { b.textContent = 'Copiar mensagem'; }, 2500);
+});
+
 // ajuda em janela central: fecha com clique fora (apertar e soltar no véu), Esc ou Fechar
 const AJUDA = {
+  denuncias: ['Denúncias recebidas', `<p>Total de denúncias que o Confea Valoriza recebeu desde a data do cartão. A equipe do Confea informa este número.</p><p>O total vale para o Brasil inteiro. Ele não tem divisão por estado e não muda com o filtro de estado.</p><p>Os processos administrativos são contados à parte, no cartão "Processos administrativos".</p>`],
   acoes: ['Ações judiciais postuladas', `<p>Conta os números de ação judicial distintos nos processos com situação "Ação Judicial Postulada". Dois processos na mesma ação contam 1 ação. Um processo com duas ações conta 2.</p><div class="ex">Exemplo real: o processo Nº 3 (Floriano/PI) tem a ação 1008288-94.2025.4.01.4003. Ele soma 1 ação.</div>`],
   liminares: ['Liminares deferidas', `<p>Conta os processos com liminar deferida pela Justiça. Entram também as liminares cassadas ou revogadas depois; o cartão mostra quantas são.</p><div class="ex">Exemplo real: o processo Nº 49 (Bom Despacho/MG) teve liminar deferida. Ele soma 1 liminar.</div>`],
   media: ['Média dos salários abaixo do piso', `<p>Média do salário oferecido nas vagas que pagam menos que o piso da Lei 4.950-A/1966 para a jornada da vaga. O cartão mostra também o piso médio dessas vagas e quanto falta, em média, por vaga.</p><p>O piso usa o salário mínimo de 2022 (R$ 1.212,00), conforme as ADPFs 53, 149 e 171 do STF. Ex.: 40h por semana são 8h por dia: 8,5 salários mínimos, R$ 10.302,00.</p><div class="ex">Exemplo real: o processo Nº 1 (Cantanhede/MA) oferece Engenheiro Agrônomo, 20h, R$ 2.795,00. O piso para 20h é R$ 7.272,00. Essa vaga entra na média com R$ 2.795,00.</div>`],
-  processos: ['Processos administrativos', `<p>Conta as denúncias registradas na base. Cada denúncia é um processo administrativo do Confea.</p>`],
+  processos: ['Processos administrativos', `<p>Conta os processos administrativos do Confea registrados na base. Uma linha da lista é um processo.</p>`],
   estados: ['Por estado', `<p>Os mesmos números dos cartões, separados pelo estado do órgão denunciado. A tabela começa pelos estados com mais ações judiciais postuladas. Clique em um estado para filtrar a página; clique de novo para voltar a todos.</p>`],
-  lista: ['Processos', `<p>Lista das denúncias, com a situação, o número da ação judicial e o desdobramento registrados pela equipe do Confea. Use a busca para achar uma cidade, um órgão ou um número de ação.</p>`],
+  lista: ['Processos', `<p>Lista dos processos administrativos, com a situação, o número da ação judicial e o desdobramento registrados pela equipe do Confea. Use a busca para achar uma cidade, um órgão ou um número de ação.</p>`],
 };
 let apertouNoVeu = false;
 function abrir(chave){ const [t, c] = AJUDA[chave]; $('#janTit').textContent = t; $('#janCorpo').innerHTML = c; $('#veu').hidden = false; $('#janFechar').focus(); }

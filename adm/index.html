@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="../valoriza.js?v=2"></script>
+<script src="../valoriza.js?v=3"></script>
 <style>
 :root{
   --azul:#00509b; --azul-2:#0a6bb5; --azul-deep:#00396e; --azul-900:#00284f;
@@ -103,6 +103,16 @@ main{max-width:1400px;width:100%;margin:0 auto;padding:16px 16px 40px;display:gr
 .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--azul)}
 .kpi.alerta::before{background:var(--verm)}
 .kpi.ouro::before{background:var(--ouro)}
+.kpi.den{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.kpi.den .den-n{display:grid;gap:2px}
+.kpi.den small{flex:1 1 240px;min-width:0}
+.bt.disc{min-height:30px;padding:4px 10px;font-size:12.5px;font-weight:500;color:var(--tx2);background:transparent}
+.den-esc{display:grid;gap:8px}
+.den-esc label{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border:1px solid var(--ln2);border-radius:var(--r-sm);background:var(--sup);color:var(--tx);cursor:pointer}
+.den-esc label:has(input:checked){border-color:var(--azul);box-shadow:0 0 0 3px rgba(0,80,155,.12)}
+.den-esc input{accent-color:var(--azul);width:16px;height:16px;margin:2px 0 0;flex:none}
+.den-esc small{display:block;color:var(--tx2)}
+#denForm p{white-space:normal}
 
 .barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--sup);border:1px solid var(--ln);border-radius:var(--r);padding:10px;box-shadow:var(--sombra)}
 .barra .busca{flex:1 1 240px;min-width:0;position:relative}
@@ -248,7 +258,7 @@ html.rolou .bt-inicio{background:var(--azul-deep);border-color:var(--azul-deep);
 .analise .barrinha{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
 .analise .barrinha b{display:block;height:100%;width:0;background:var(--ouro);transition:width .2s}
 .arquivo{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:12px 14px;background:var(--sup);border:1px solid var(--ln);border-radius:var(--r)}
-.arquivo b{font-size:15px}
+.arquivo b{font-size:15px;min-width:0;overflow-wrap:anywhere}
 .arquivo code{font:12px var(--mono);color:var(--tx2)}
 .resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .rcard{all:unset;cursor:pointer;background:var(--sup);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px;display:grid;gap:2px;box-shadow:var(--sombra);position:relative}
@@ -411,8 +421,9 @@ html.rolou .bt-inicio{background:var(--azul-deep);border-color:var(--azul-deep);
     <!-- ---------- PROCESSOS ---------- -->
     <section class="vista" id="v-processos" aria-label="Processos">
       <div class="cab"><div><div class="cab-tit"><h2>Processos</h2><button class="aj" type="button" data-ajuda="processos" aria-label="Ajuda: como usar esta tela" title="Ajuda: como usar esta tela">?</button></div>
-        <p>Lista dos processos do Confea Valoriza gravados na base. O painel público lê esta base. Números desde <b id="kDataRef">14/10/2025</b>. <a href="../valoriza/" target="_blank" rel="noopener">Página pública dos números</a></p></div></div>
+        <p>Lista dos processos do Confea Valoriza gravados na base. O painel público lê esta base. Números desde <b id="kDataRef">14/10/2025</b>. <a href="../valoriza/" target="_blank" rel="noopener">Página pública dos números</a> <button class="bt disc" type="button" id="btCopiar" title="Copia os números do Brasil e o link da página pública, em 2 linhas">Copiar mensagem</button></p></div></div>
       <div class="kpis">
+        <div class="kpi den"><div class="den-n"><div class="kpi-top"><span>Denúncias recebidas</span><button class="aj" type="button" data-ajuda="kDen" aria-label="Ajuda: Denúncias recebidas">?</button></div><b id="kDen">-</b></div><small id="kDenSub">carregando…</small><button class="bt disc" type="button" id="btDen">Alterar</button></div>
         <div class="kpi"><div class="kpi-top"><span>Processos</span><button class="aj" type="button" data-ajuda="kProc" aria-label="Ajuda: Processos">?</button></div><b id="kProc">0</b><small>na base</small></div>
         <div class="kpi ouro"><div class="kpi-top"><span>Vagas</span><button class="aj" type="button" data-ajuda="kVagas" aria-label="Ajuda: Vagas">?</button></div><b id="kVagas">0</b><small>um salário é uma vaga</small></div>
         <div class="kpi alerta"><div class="kpi-top"><span>Ações judiciais postuladas</span><button class="aj" type="button" data-ajuda="kAcoes" aria-label="Ajuda: Ações judiciais postuladas">?</button></div><b id="kAcoes">0</b><small id="kAcoesSub">ações distintas</small></div>
@@ -557,6 +568,16 @@ html.rolou .bt-inicio{background:var(--azul-deep);border-color:var(--azul-deep);
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTit">
   <div class="modal-cx"><h3 id="modalTit"></h3><p id="modalTx"></p><div class="modal-acoes" id="modalAcoes"></div></div>
 </div>
+<div class="modal" id="denJan" hidden role="dialog" aria-modal="true" aria-labelledby="denTit">
+  <form class="modal-cx" id="denForm" novalidate>
+    <h3 id="denTit">Denúncias recebidas</h3>
+    <p>Informe o total de denúncias que o Confea Valoriza recebeu e a data inicial da contagem. O número aparece neste cartão e na página pública.</p>
+    <label class="campo" id="denCTotal"><span>Total de denúncias recebidas</span><input id="denTotal" inputmode="numeric" autocomplete="off" placeholder="Ex.: 902"><span class="msg" id="denTotalMsg"></span></label>
+    <label class="campo" id="denCDesde"><span>Desde</span><input id="denDesde" type="date"><span class="msg" id="denDesdeMsg"></span></label>
+    <p id="denInfo"></p>
+    <div class="modal-acoes"><button class="bt" type="button" id="denCancelar">Cancelar</button><button class="bt pri" type="submit" id="denSalvar">Salvar</button></div>
+  </form>
+</div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
@@ -686,10 +707,81 @@ async function carregarIbge(){
   E.ibge = (data && data.dados && data.dados.ibge) || [];
   E.I = V.indiceIbge(E.ibge);
 }
+/* ---------------- denúncias recebidas (total informado pela equipe) ---------------- */
+const temDen = () => !!E.resumo && E.resumo.denuncias_recebidas !== null && E.resumo.denuncias_recebidas !== undefined;
+const textoDen = (total, desde) => `${nf.format(total)} desde ${V.dataBR(desde)}`;
+async function carregarResumo(){
+  const { data, error } = await sb.from('valoriza_resumo').select('*').eq('id', 1).maybeSingle();
+  if (error){ console.error('[adm] leitura do total de denúncias recebidas falhou', error); E.resumoErro = true; }
+  else { E.resumo = data; E.resumoErro = false; }
+  desenharResumo();
+}
+function desenharResumo(){
+  const k = $('#kDen'), s = $('#kDenSub'), b = $('#btDen');
+  b.disabled = !!E.resumoErro;
+  if (E.resumoErro){ k.textContent = '-'; s.textContent = 'Não foi possível ler este número. Recarregue a página.'; return; }
+  if (!temDen()){
+    k.textContent = '-'; b.textContent = 'Informar';
+    s.textContent = 'Número ainda não informado. Clique em Informar ou envie a planilha com o total acima do cabeçalho.';
+    return;
+  }
+  k.textContent = nf.format(E.resumo.denuncias_recebidas); b.textContent = 'Alterar';
+  s.textContent = `desde ${V.dataBR(E.resumo.denuncias_desde)}; informado por ${E.resumo.atualizado_nome || 'equipe'} em ${quando(E.resumo.atualizado_em)}`;
+}
+function abrirDen(){
+  if (E.resumoErro) return;
+  const f = $('#denForm');
+  $('#denTotal').value = temDen() ? nf.format(E.resumo.denuncias_recebidas) : '';
+  $('#denDesde').value = (temDen() && E.resumo.denuncias_desde) || V.dataISO(V.DATA_REFERENCIA);
+  $('#denDesde').max = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $('#denInfo').textContent = temDen() ? `Valor atual: ${textoDen(E.resumo.denuncias_recebidas, E.resumo.denuncias_desde)}. A troca fica no Histórico e pode ser desfeita.` : 'A gravação fica no Histórico e pode ser desfeita.';
+  for (const c of ['Total', 'Desde']){ $('#denC' + c).classList.remove('erro'); $('#den' + c + 'Msg').textContent = ''; }
+  E.denVersao = E.resumo ? E.resumo.atualizado_em : null;
+  $('#denJan').hidden = false; document.addEventListener('keydown', teclaDen, true);
+  f.querySelector('#denTotal').focus(); $('#denTotal').select();
+}
+function fecharDen(){ $('#denJan').hidden = true; document.removeEventListener('keydown', teclaDen, true); $('#btDen').focus({ preventScroll: true }); }
+function teclaDen(e){ if (e.key === 'Escape'){ e.stopPropagation(); fecharDen(); } }
+async function salvarDen(ev){
+  ev.preventDefault();
+  const bruto = $('#denTotal').value.replace(/[.\s]/g, ''), desde = $('#denDesde').value;
+  const okT = /^\d{1,9}$/.test(bruto), okD = /^\d{4}-\d{2}-\d{2}$/.test(desde) && desde <= $('#denDesde').max;
+  $('#denCTotal').classList.toggle('erro', !okT); $('#denTotalMsg').textContent = okT ? '' : 'Digite só o número. Ex.: 902';
+  $('#denCDesde').classList.toggle('erro', !okD); $('#denDesdeMsg').textContent = okD ? '' : 'Escolha a data inicial da contagem. Ela não pode ser futura.';
+  if (!okT || !okD) return;
+  const bt = $('#denSalvar'); bt.disabled = true; ocupado(true);
+  const { data, error } = await sb.rpc('valoriza_denuncias_salvar', { p_total: parseInt(bruto, 10), p_desde: desde, p_versao: E.denVersao });
+  bt.disabled = false; ocupado(false);
+  if (error){ console.error('[adm] gravação do total de denúncias recebidas falhou', error); $('#denTotalMsg').textContent = msgErro(error); if (error.hint === 'versao_desatualizada') carregarResumo(); return; }
+  fecharDen(); await carregarResumo();
+  if (E.vista === 'historico') carregarLotes(true);
+  if (data && data.lote) toast(`Denúncias recebidas: ${textoDen(parseInt(bruto, 10), desde)}.`, { rotulo: 'Desfazer', fazer: () => desfazer(data.lote, true) });
+  else toast('O número já era esse. Nada foi gravado.');
+}
+$('#btDen').addEventListener('click', abrirDen);
+$('#denCancelar').addEventListener('click', fecharDen);
+$('#denForm').addEventListener('submit', salvarDen);
+fecharSoComCliqueFora($('#denJan'), fecharDen);
+
+// mensagem de 2 linhas: números do Brasil e o link da página pública
+const LINK_PUBLICO = 'https://cnfpresiddata.github.io/cagedcnfcr/valoriza/';
+async function copiarTexto(texto){
+  try { await navigator.clipboard.writeText(texto); return true; } catch (e){}
+  const a = document.createElement('textarea'); a.value = texto; a.style.position = 'fixed'; a.style.opacity = '0';
+  document.body.appendChild(a); a.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e){ console.error('[adm] cópia falhou', e); }
+  a.remove(); return ok;
+}
+$('#btCopiar').addEventListener('click', async () => {
+  if (!E.linhas.length) return;
+  const ok = await copiarTexto(V.mensagem(V.indicadores(E.linhas, E.ibge || []), E.resumo, LINK_PUBLICO));
+  toast(ok ? 'Mensagem copiada. Cole no WhatsApp.' : 'Não foi possível copiar a mensagem.', null, !ok);
+});
+
 async function carregarTudo(){
   ocupado(true);
   try {
-    const [linhas] = await Promise.all([todasAsLinhas(), carregarIbge()]);
+    const [linhas] = await Promise.all([todasAsLinhas(), carregarIbge(), carregarResumo()]);
     aplicarLinhas(linhas);
   } catch (e){ toast(msgErro(e), { rotulo: 'Tentar de novo', fazer: carregarTudo }, true); }
   ocupado(false);
@@ -1029,7 +1121,7 @@ async function desfazer(lote, direto){
   return true;
 }
 async function recarregar(mudados){
-  try { aplicarLinhas(await todasAsLinhas(), mudados); } catch (e){ toast(msgErro(e), null, true); }
+  try { const [linhas] = await Promise.all([todasAsLinhas(), carregarResumo()]); aplicarLinhas(linhas, mudados); } catch (e){ toast(msgErro(e), null, true); }
 }
 
 /* ---------------- tempo real ---------------- */
@@ -1042,7 +1134,7 @@ function assinar(){
       clearTimeout(E.recarga);
       E.recarga = setTimeout(() => recarregar(new Set(id ? [id] : [])), 500);
     })
-    .on('postgres_changes', { event: '*', schema: 'caged', table: 'valoriza_lotes' }, () => { if (E.vista === 'historico') carregarLotes(true); })
+    .on('postgres_changes', { event: '*', schema: 'caged', table: 'valoriza_lotes' }, () => { if (E.vista === 'historico') carregarLotes(true); if ($('#denJan').hidden) carregarResumo(); })
     .subscribe();
 }
 
@@ -1080,9 +1172,10 @@ const igualExtras = (a, b) => canonEx(a) === canonEx(b);
 function lerAba(ws){
   if (!ws || !ws['!ref']) return [];
   const R = XLSX.utils.decode_range(ws['!ref']), out = [];
-  for (let r = R.s.r; r <= R.e.r; r++){
+  // começa em A1 para a posição na lista ser a linha e a coluna do Excel
+  for (let r = 0; r <= R.e.r; r++){
     const linha = [];
-    for (let c = R.s.c; c <= R.e.c; c++){
+    for (let c = 0; c <= R.e.c; c++){
       const cel = ws[XLSX.utils.encode_cell({ r, c })];
       let v = null;
       if (cel && cel.v !== undefined && cel.v !== null){
@@ -1110,16 +1203,26 @@ async function analisar(arq){
     const aba = wb.SheetNames[0];
     const brutas = lerAba(wb.Sheets[aba]);
     passoImp(1, `aba "${aba}"`); await pausa();
-    const cab = (brutas[0] || []).map(h => h === null ? '' : String(h));
+    // o cabeçalho pode estar abaixo de linhas de informação, como a do total de denúncias recebidas
+    const iCab = Math.max(0, V.acharCabecalho(brutas));
+    const cab = (brutas[iCab] || []).map(h => h === null ? '' : String(h));
     const campos = cab.map(h => V.campoDoCabecalho(h));
     const faltam = ['numero', 'processo', 'cidade', 'estado', 'orgao', 'salario'].filter(c => !campos.includes(c));
-    if (faltam.length) throw new Error('A planilha não tem as colunas: ' + faltam.map(c => V.ROTULOS[c]).join(', ') + '. Confira se a primeira linha é a do cabeçalho.');
+    if (faltam.length) throw new Error('A planilha não tem as colunas: ' + faltam.map(c => V.ROTULOS[c]).join(', ') + '. Confira a linha do cabeçalho.');
     const dup = campos.filter((c, i) => c && campos.indexOf(c) !== i);
     if (dup.length) throw new Error('Coluna repetida no cabeçalho: ' + dup.map(c => V.ROTULOS[c]).join(', ') + '.');
     const extrasCab = cab.map((h, i) => !campos[i] && h.trim() ? i : -1).filter(i => i >= 0);
-    passoImp(2, `${nf.format(brutas.length - 1)} linhas`); await pausa();
+    passoImp(2, `${nf.format(brutas.length - 1 - iCab)} linhas`); await pausa();
     const linhas = [], erros = [], vistos = new Map();
-    for (let i = 1; i < brutas.length; i++){
+    const den = V.lerDenuncias(brutas.slice(0, iCab));
+    if (den && den.total === null) erros.push(`Célula ${den.celula}: o texto fala em denúncias recebidas, mas não tem o número. Escreva, por exemplo, "Denúncias recebidas (desde ${V.DATA_REFERENCIA}): 902".`);
+    if (den && den.total !== null){
+      den.semData = !den.desde;
+      if (den.semData) den.desde = (temDen() && E.resumo.denuncias_desde) || V.dataISO(V.DATA_REFERENCIA);
+      den.igual = temDen() && E.resumo.denuncias_recebidas === den.total && E.resumo.denuncias_desde === den.desde;
+      den.escolha = null;
+    }
+    for (let i = iCab + 1; i < brutas.length; i++){
       const r = brutas[i] || [];
       if (r.every(v => v === null || String(v).trim() === '')) continue;
       const bruta = { extras: {} };
@@ -1160,7 +1263,7 @@ async function analisar(arq){
     passoImp(4); await pausa();
     const leitura = V.montarCubo(linhas.filter(l => l.numero).sort((a, b) => a.numero - b.numero), E.ibge || []);
     passoImp(5); await pausa();
-    E.imp = { arq, hash, aba, linhas, erros, avisos, novos, alterados, iguais, fora, leitura, extrasCab: extrasCab.map(i => cab[i].trim()), filtro: alterados.length ? 'alt' : novos.length ? 'novo' : fora.length ? 'fora' : 'igual' };
+    E.imp = { arq, hash, aba, den, linhas, erros, avisos, novos, alterados, iguais, fora, leitura, extrasCab: extrasCab.map(i => cab[i].trim()), filtro: alterados.length ? 'alt' : novos.length ? 'novo' : fora.length ? 'fora' : 'igual' };
     desenharImportacao();
   } catch (e){
     $('#impAnalise').hidden = true; $('#impInicio').hidden = false;
@@ -1169,6 +1272,29 @@ async function analisar(arq){
   ocupado(false);
 }
 function campoTexto(c, v){ if (c === 'extras') return v ? Object.entries(v).map(([k, x]) => `${k}: ${x}`).join('\n') : ''; return v === null || v === undefined ? '' : String(v); }
+// total de denúncias recebidas lido da planilha: muda a plataforma só se a pessoa escolher a planilha
+const denPendente = () => { const D = E.imp && E.imp.den; return !!D && D.total !== null && !D.igual && !D.escolha; };
+const denMuda = () => { const D = E.imp && E.imp.den; return !!D && D.total !== null && !D.igual && D.escolha === 'planilha'; };
+function blocoDen(D){
+  const atual = temDen() ? textoDen(E.resumo.denuncias_recebidas, E.resumo.denuncias_desde) : null;
+  if (!D) return `<div class="painel-msg ok"><h4>Denúncias recebidas</h4><ul><li>Esta planilha não traz o total de denúncias recebidas acima do cabeçalho. A plataforma ${atual ? `mantém ${atual}` : 'continua sem número'}.</li></ul></div>`;
+  if (D.total === null) return '';
+  if (D.igual) return `<div class="painel-msg ok"><h4>Denúncias recebidas</h4><ul><li>A planilha (célula ${esc(D.celula)}) e a plataforma têm o mesmo número: ${textoDen(D.total, D.desde)}.</li></ul></div>`;
+  const op = (v, tit, sub) => `<label><input type="radio" name="impDen" value="${v}"${D.escolha === v ? ' checked' : ''}><span><b>${tit}</b><small>${sub}</small></span></label>`;
+  return `<div class="painel-msg atencao" role="radiogroup" aria-labelledby="impDenTit"><h4 id="impDenTit">Denúncias recebidas: qual número usar?</h4>
+    <span>A planilha e a plataforma têm números diferentes. Escolha um para continuar.</span>
+    <div class="den-esc">
+      ${op('planilha', `Planilha: ${textoDen(D.total, D.desde)}`, `lido da célula ${esc(D.celula)}${D.semData ? '; a planilha não traz a data, vale a data da plataforma' : ''}`)}
+      ${op('plataforma', `Plataforma: ${atual || 'sem número'}`, atual ? `informado por ${esc(E.resumo.atualizado_nome || 'equipe')} em ${quando(E.resumo.atualizado_em)}; não muda` : 'o cartão continua sem número')}
+    </div></div>`;
+}
+function acaoImp(){
+  const I = E.imp, bt = $('#impAplicar'); if (!I || !bt) return;
+  const rem = !!I.remover && I.fora.length > 0;
+  $('#impResumoAcao').textContent = resumoAcao(rem);
+  bt.disabled = I.erros.length > 0 || denPendente();
+  bt.textContent = !I.novos.length && !I.alterados.length && !rem && !denMuda() ? 'Registrar conferência' : 'Aplicar importação';
+}
 function desenharImportacao(){
   const I = E.imp, box = $('#impResultado');
   $('#impAnalise').hidden = true; box.hidden = false;
@@ -1187,6 +1313,7 @@ function desenharImportacao(){
   }
   box.innerHTML = `
     <div class="arquivo"><b>${esc(I.arq.name)}</b><span>${nf.format(Math.round(I.arq.size / 1024))} KB · aba "${esc(I.aba)}" · ${nf.format(I.linhas.length)} linhas de dados</span><code title="Impressão digital do arquivo (SHA-256)">${I.hash.slice(0, 16)}…</code></div>
+    ${blocoDen(I.den)}
     <div class="resumo">
       ${item('novo', 'novo', 'Novos', I.novos.length, 'entram na base')}
       ${item('alt', 'alt', 'Alterados', I.alterados.length, 'mudam algum campo')}
@@ -1209,17 +1336,20 @@ function desenharImportacao(){
   if (rem){ rem.checked = !!I.remover; rem.addEventListener('change', () => { I.remover = rem.checked; $('#impResumoAcao').textContent = resumoAcao(rem.checked); }); }
   $('#impCancelar').addEventListener('click', resetImportacao);
   $('#impAplicar').addEventListener('click', aplicarImportacao);
-  if (!mudancas && !(I.remover && I.fora.length)) $('#impAplicar').textContent = 'Registrar conferência';
+  box.querySelectorAll('input[name="impDen"]').forEach(r => r.addEventListener('change', () => { I.den.escolha = r.value; acaoImp(); }));
+  acaoImp();
 }
 function resumoAcao(rem){
   const I = E.imp, r = rem ? I.fora.length : 0;
   if (I.erros.length) return 'Há erros na planilha: nada pode ser gravado.';
-  if (!I.novos.length && !I.alterados.length && !r) return 'A planilha é igual à base.';
-  return `Vai gravar: ${pl(I.novos.length, 'novo', 'novos')}, ${pl(I.alterados.length, 'alterado', 'alterados')}, ${pl(r, 'removido', 'removidos')}.`;
+  if (denPendente()) return 'Escolha o número de denúncias recebidas para continuar.';
+  const den = denMuda() ? ` Denúncias recebidas: ${textoDen(I.den.total, I.den.desde)}.` : '';
+  if (!I.novos.length && !I.alterados.length && !r) return den ? 'Os processos são iguais aos da base.' + den : 'A planilha é igual à base.';
+  return `Vai gravar: ${pl(I.novos.length, 'novo', 'novos')}, ${pl(I.alterados.length, 'alterado', 'alterados')}, ${pl(r, 'removido', 'removidos')}.` + den;
 }
 function resetImportacao(){ E.imp = null; $('#impResultado').hidden = true; $('#impResultado').innerHTML = ''; $('#impAnalise').hidden = true; $('#impInicio').hidden = false; }
 async function aplicarImportacao(){
-  const I = E.imp; if (!I || I.erros.length) return;
+  const I = E.imp; if (!I || I.erros.length || denPendente()) return;
   const rem = !!I.remover && I.fora.length > 0;
   if (rem){
     const ok = await perguntar('Remover processos da base?', `${I.fora.length} processos que não estão nesta planilha vão sair da base e do painel. A importação pode ser desfeita no histórico.`,
@@ -1235,10 +1365,12 @@ async function aplicarImportacao(){
       if (up.error && !/exists|Duplicate|already/i.test(up.error.message || '')) throw up.error;
     }
     const linhas = I.linhas.map(l => { const o = {}; for (const c of V.CAMPOS) o[c] = l[c] === undefined ? null : l[c]; o.extras = l.extras || null; return o; });
-    const { data, error } = await sb.rpc('valoriza_importar', {
+    const params = {
       p_linhas: linhas, p_remover_ausentes: rem,
       p_arquivo: { nome: I.arq.name, sha256: I.hash, bytes: I.arq.size },
-      p_previa: { novos: I.novos.length, alterados: I.alterados.length, removidos: rem ? I.fora.length : 0 } });
+      p_previa: { novos: I.novos.length, alterados: I.alterados.length, removidos: rem ? I.fora.length : 0 } };
+    if (denMuda()) params.p_denuncias = { total: I.den.total, desde: I.den.desde };
+    const { data, error } = await sb.rpc('valoriza_importar', params);
     if (error) throw error;
     const mud = new Set();
     await recarregar();
@@ -1246,6 +1378,7 @@ async function aplicarImportacao(){
     desenharLista(mud);
     $('#impResultado').innerHTML = `<div class="painel-msg ok"><h4>Importação gravada no lote ${data.lote}</h4><ul>
       <li>${pl(data.novos, 'processo novo', 'processos novos')}, ${pl(data.alterados, 'alterado', 'alterados')}, ${pl(data.removidos, 'removido', 'removidos')} e ${nf.format(data.iguais)} sem alteração.</li>
+      ${data.denuncias ? `<li>Denúncias recebidas: ${textoDen(I.den.total, I.den.desde)}.</li>` : ''}
       <li>O painel público passa a usar estes dados na próxima vez que for aberto.</li></ul></div>
       <div class="acoes-imp" style="position:static;margin:0;padding:0;background:none;border:0">
         <button class="bt" type="button" id="impDesfazer">Desfazer esta importação</button>
@@ -1339,6 +1472,14 @@ const AJUDA = {
     <h4>Cartões de números</h4>
     <p>Cada cartão tem um <b>?</b> com a explicação e um exemplo.</p>
     <div class="ex"><b>Exemplo real.</b> O processo Nº 6 (Prefeitura Municipal de Araci/BA) oferece Engenheiro Civil, 40h, R$ 5.000,00. O piso da Lei 4.950-A para 40h é R$ 10.302,00. A vaga conta como abaixo do piso.</div>`],
+  kDen: () => ['Cartão Denúncias recebidas', `
+    <p>Mostra o total de denúncias que o Confea Valoriza recebeu desde a data do cartão. A equipe informa este número; ele não sai dos processos da base.</p>
+    <p>Valor agora: <b>${esc(agora('kDen'))}</b>, ${esc(agora('kDenSub'))}.</p>
+    <h4>Como atualizar</h4>
+    <ul><li>Clique em <b>Alterar</b>, digite o total e a data inicial e clique em Salvar. Não precisa reenviar a planilha.</li>
+      <li>Ou escreva o total numa linha acima do cabeçalho da planilha e importe. O sistema pergunta se vale o número da planilha ou o da plataforma.</li></ul>
+    <p>O número aparece também na página pública. Toda troca fica no Histórico e pode ser desfeita.</p>
+    <div class="ex"><b>Exemplo.</b> Na célula B1 da planilha: <code>Denúncias recebidas (desde 14/10/2025): 902</code>. O cabeçalho fica na linha 2.</div>`],
   kProc: () => ['Cartão Processos', `
     <p>Conta as linhas da base. Uma linha é um processo administrativo.</p>
     <p>Valor agora: <b>${agora('kProc')} processos</b>.</p>
@@ -1376,7 +1517,9 @@ const AJUDA = {
       <li>Em Alterados, o valor antigo aparece riscado em vermelho e o novo em verde.</li>
       <li>Clique em <b>Aplicar importação</b> para gravar. Tudo fica no Histórico e pode ser desfeito.</li></ol>
     <div class="ex"><b>Exemplo.</b> Se a nova planilha mudou o Status do Nº 3 (Floriano/PI) para "Êxito", esse processo aparece em Alterados, com o status antigo "Ação Judicial postulada" riscado.</div>
-    <p>A comparação usa a coluna <b>Nº</b>. Não troque o Nº de um processo que já existe.</p>`],
+    <p>A comparação usa a coluna <b>Nº</b>. Não troque o Nº de um processo que já existe.</p>
+    <h4>Total de denúncias recebidas</h4>
+    <p>A planilha pode ter, acima do cabeçalho, uma linha com o total. Ex.: <code>Denúncias recebidas (desde 14/10/2025): 902</code>. Se o número for diferente do que está na plataforma, o sistema pergunta qual dos dois usar. Sem essa linha, o número da plataforma não muda.</p>`],
   historico: () => ['Como usar o histórico', `
     <p>Cada gravação forma um <b>lote</b>: importação, inclusão, alteração ou remoção.</p>
     <ol><li>Clique em <b>Ver detalhes</b> para ver cada processo que mudou no lote.</li>

@@ -30,13 +30,14 @@ flowchart LR
 | `blocos` | Dicionários (`dims`), metadados, malha das UFs e a ordem das chaves, em `json` comprimido. |
 | `valoriza_processos` | Base do Confea Valoriza. Uma linha por processo; a coluna Nº da planilha é a chave. |
 | `valoriza_lotes` | Cada gravação na base: importação, inclusão, alteração, remoção ou reversão. |
+| `valoriza_resumo` | Uma linha: total de denúncias recebidas e data inicial, informados pela equipe. Leitura pública só do total, da data inicial e da data de atualização. |
 | `historico` (view) | Eventos legíveis de `auditoria.eventos` do projeto `caged`. |
 
 Regras de integridade:
 
 - a publicação troca a versão no ar numa só transação e apaga os dados da versão anterior;
 - antes de gravar, o pipeline confere chave sem repetição, índices dentro dos dicionários e totais iguais entre os cubos; depois de gravar, compara no banco tamanho, soma, mínimo e máximo de cada coluna;
-- a base do Valoriza só muda pelas funções `valoriza_importar`, `valoriza_salvar`, `valoriza_excluir` e `valoriza_reverter`; cada uma abre um lote, e os gatilhos registram cada linha com o lote;
+- a base do Valoriza só muda pelas funções `valoriza_importar`, `valoriza_salvar`, `valoriza_excluir`, `valoriza_denuncias_salvar` e `valoriza_reverter`; cada uma abre um lote, e os gatilhos registram cada linha com o lote;
 - um lote só é desfeito se nenhum processo dele mudou depois; senão a função diz qual lote desfazer antes.
 
 ## Leitura da planilha (`valoriza.js`)
@@ -59,6 +60,8 @@ Opções do script: `--manter-caged`, `--ensaio` (grava, confere e descarta), `-
 
 - **Processos**: busca, filtros, inclusão, alteração e remoção; a "Leitura do sistema" mostra as vagas, o piso e os apontamentos enquanto a pessoa digita.
 - **Importar planilha**: envia o .xlsx como está; o sistema mostra novos, alterados (campo a campo), sem alteração e fora da planilha, e só grava depois da confirmação. O arquivo original fica guardado (bucket `caged`, nome pelo SHA-256).
+- **Denúncias recebidas**: total informado pela equipe, com a data inicial. O botão Alterar do cartão muda o número sem reenviar a planilha. A planilha também pode trazer o total numa linha acima do cabeçalho, como `Denúncias recebidas (desde 14/10/2025): 902`; o cabeçalho é achado nas 20 primeiras linhas. Se o número da planilha for diferente do da plataforma, a pessoa escolhe qual usar antes de aplicar. Sem a linha, o número da plataforma não muda. Toda troca abre lote e pode ser desfeita.
+- **Copiar mensagem**: copia 2 linhas com os números do Brasil e o link da página pública (`Valoriza.mensagem()`). O mesmo botão existe na página pública.
 - **Histórico**: todos os lotes, com detalhes, download da planilha enviada e botão para desfazer.
 - **Editor**: abre numa janela no centro da tela. Fecha com clique fora, Esc ou Fechar; clicar dentro e soltar fora não fecha.
 - **Estado e município**: escolha numa lista com busca, a partir da lista oficial do IBGE gravada no banco (27 UFs, 5.571 municípios). Não aceita texto livre. Digitar o município primeiro preenche o estado. Processo antigo com nome fora do IBGE mostra o nome antigo e a sugestão oficial.
@@ -69,7 +72,7 @@ Opções do script: `--manter-caged`, `--ensaio` (grava, confere e descarta), `-
 
 Página pública, sem login, para enviar a quem pede os números (chefia e comunicação). Lê a base `caged.valoriza_processos` a cada abertura, então mostra sempre o que está gravado.
 
-- Cartões: ações judiciais postuladas, liminares deferidas, média dos salários abaixo do piso e processos. Data de referência inicial: 14/10/2025.
+- Cartões: denúncias recebidas (total do Brasil, informado pela equipe, lido de `caged.valoriza_resumo`; some quando não há número), ações judiciais postuladas, liminares deferidas, média dos salários abaixo do piso e processos. Data de referência inicial: 14/10/2025.
 - Tabela por estado (clique filtra a página) e lista dos processos com busca.
 - Os números saem de `Valoriza.indicadores()` em `valoriza.js`, a mesma função dos cartões do /adm:
   - ações judiciais postuladas: números de ação (padrão CNJ) distintos nos processos com situação "Ação Judicial Postulada";
@@ -90,3 +93,4 @@ Página pública, sem login, para enviar a quem pede os números (chefia e comun
 | 22/11/2026 | 3.4.0 | Bruno-LSO | Dados no Supabase; administração do Confea Valoriza em /adm; pipeline grava no banco. |
 | 22/11/2026 | 3.5.0 | Bruno-LSO | Janelas centrais; estado e município do IBGE com busca; ajuda "?" com exemplos; botão Início; layout sem sobreposição; crédito a Alexandre Borsato e Bruno Lima. |
 | 08/12/2026 | 3.6.0 | Bruno-LSO | Pedido do Fernando: cartões de ações judiciais postuladas, liminares deferidas e média dos salários abaixo do piso no /adm, no lugar de Abaixo do piso; data de referência 14/10/2025; página pública /valoriza com os números sempre lidos da base. |
+| 11/12/2026 | 3.7.0 | Bruno-LSO | Pedido do Fernando: total de denúncias recebidas no /adm e na página pública; planilha com o total acima do cabeçalho; escolha entre o número da planilha e o da plataforma; botão Alterar; botão Copiar mensagem. |
