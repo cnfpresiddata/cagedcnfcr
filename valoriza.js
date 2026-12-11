@@ -631,8 +631,11 @@
 
   /* ---------------- números do chefe e da comunicação (pedido de 08/12/2026) ----
      Fonte única para o /adm e a página pública. Data de referência: 14/10/2025.
-     - Ações judiciais postuladas: números de ação (padrão CNJ) distintos nos
-       processos com situação "Ação Judicial Postulada". Dois processos na mesma
+     - Ações judiciais postuladas: processos com situação "Ação Judicial
+       Postulada" (definição do Fernando em 11/12/2026). Um processo com duas
+       ações conta 1. Os números de ação distintos ficam em acoesDistintas.
+     - Até 11/12/2026 o cartão contava os números de ação (padrão CNJ) distintos
+       nos processos com situação "Ação Judicial Postulada". Dois processos na mesma
        ação contam 1; um processo com duas ações conta 2.
      - Liminares deferidas: processos com "liminar deferida" no desdobramento,
        inclusive as cassadas ou revogadas depois (contadas à parte).
@@ -658,7 +661,7 @@
       for (const v of p.vagas) if (v.piso && v.salario < v.piso) { nAb++; somaSal += v.salario; somaPiso += v.piso; }
     }
     return {
-      dataReferencia: DATA_REFERENCIA, processos, processosComAcao: procAcao, acoesPostuladas: acoes.size,
+      dataReferencia: DATA_REFERENCIA, processos, processosComAcao: procAcao, acoesPostuladas: procAcao, acoesDistintas: acoes.size,
       liminaresDeferidas: liminares, liminaresCassadas: liminaresCaidas, vagasAbaixo: nAb,
       mediaSalarioAbaixo: nAb ? round2(somaSal / nAb) : 0, mediaPisoAbaixo: nAb ? round2(somaPiso / nAb) : 0,
       mediaDiferenca: nAb ? round2((somaPiso - somaSal) / nAb) : 0,

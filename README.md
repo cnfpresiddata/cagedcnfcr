@@ -75,7 +75,7 @@ Página pública, sem login, para enviar a quem pede os números (chefia e comun
 - Cartões: denúncias recebidas (total do Brasil, informado pela equipe, lido de `caged.valoriza_resumo`; some quando não há número), ações judiciais postuladas, liminares deferidas, média dos salários abaixo do piso e processos. Data de referência inicial: 14/10/2025.
 - Tabela por estado (clique filtra a página) e lista dos processos com busca.
 - Os números saem de `Valoriza.indicadores()` em `valoriza.js`, a mesma função dos cartões do /adm:
-  - ações judiciais postuladas: números de ação (padrão CNJ) distintos nos processos com situação "Ação Judicial Postulada";
+  - ações judiciais postuladas: processos com situação "Ação Judicial Postulada" (definição do Fernando em 11/12/2026); um processo com duas ações conta 1;
   - liminares deferidas: processos com "liminar deferida" no desdobramento, inclusive as cassadas ou revogadas depois (mostradas à parte);
   - média dos salários abaixo do piso: média do salário das vagas abaixo do piso da Lei 4.950-A, com o piso médio e a diferença média.
 - No /adm, o cartão "Abaixo do piso" saiu (todas as vagas da base estão abaixo do piso) e deram lugar a esses três cartões.
@@ -94,3 +94,4 @@ Página pública, sem login, para enviar a quem pede os números (chefia e comun
 | 22/11/2026 | 3.5.0 | Bruno-LSO | Janelas centrais; estado e município do IBGE com busca; ajuda "?" com exemplos; botão Início; layout sem sobreposição; crédito a Alexandre Borsato e Bruno Lima. |
 | 08/12/2026 | 3.6.0 | Bruno-LSO | Pedido do Fernando: cartões de ações judiciais postuladas, liminares deferidas e média dos salários abaixo do piso no /adm, no lugar de Abaixo do piso; data de referência 14/10/2025; página pública /valoriza com os números sempre lidos da base. |
 | 11/12/2026 | 3.7.0 | Bruno-LSO | Pedido do Fernando: total de denúncias recebidas no /adm e na página pública; planilha com o total acima do cabeçalho; escolha entre o número da planilha e o da plataforma; botão Alterar; botão Copiar mensagem. |
+| 11/12/2026 | 3.7.1 | Bruno-LSO | Definição do Fernando: ações judiciais postuladas conta processos com ação, não números de ação distintos. Cabeçalho da página pública: Números do Programa. |

@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="../valoriza.js?v=3"></script>
+<script src="../valoriza.js?v=4"></script>
 <style>
 :root{
   --azul:#00509b; --azul-2:#0a6bb5; --azul-deep:#00396e; --azul-900:#00284f;
@@ -426,7 +426,7 @@ html.rolou .bt-inicio{background:var(--azul-deep);border-color:var(--azul-deep);
         <div class="kpi den"><div class="den-n"><div class="kpi-top"><span>Denúncias recebidas</span><button class="aj" type="button" data-ajuda="kDen" aria-label="Ajuda: Denúncias recebidas">?</button></div><b id="kDen">-</b></div><small id="kDenSub">carregando…</small><button class="bt disc" type="button" id="btDen">Alterar</button></div>
         <div class="kpi"><div class="kpi-top"><span>Processos</span><button class="aj" type="button" data-ajuda="kProc" aria-label="Ajuda: Processos">?</button></div><b id="kProc">0</b><small>na base</small></div>
         <div class="kpi ouro"><div class="kpi-top"><span>Vagas</span><button class="aj" type="button" data-ajuda="kVagas" aria-label="Ajuda: Vagas">?</button></div><b id="kVagas">0</b><small>um salário é uma vaga</small></div>
-        <div class="kpi alerta"><div class="kpi-top"><span>Ações judiciais postuladas</span><button class="aj" type="button" data-ajuda="kAcoes" aria-label="Ajuda: Ações judiciais postuladas">?</button></div><b id="kAcoes">0</b><small id="kAcoesSub">ações distintas</small></div>
+        <div class="kpi alerta"><div class="kpi-top"><span>Ações judiciais postuladas</span><button class="aj" type="button" data-ajuda="kAcoes" aria-label="Ajuda: Ações judiciais postuladas">?</button></div><b id="kAcoes">0</b><small id="kAcoesSub">processos com ação judicial postulada</small></div>
         <div class="kpi alerta"><div class="kpi-top"><span>Liminares deferidas</span><button class="aj" type="button" data-ajuda="kLiminares" aria-label="Ajuda: Liminares deferidas">?</button></div><b id="kLiminares">0</b><small id="kLiminaresSub">processos</small></div>
         <div class="kpi ouro"><div class="kpi-top"><span>Média dos salários abaixo do piso</span><button class="aj" type="button" data-ajuda="kMedia" aria-label="Ajuda: Média dos salários abaixo do piso">?</button></div><b id="kMedia">R$ 0,00</b><small id="kMediaSub">por vaga abaixo do piso</small></div>
         <div class="kpi"><div class="kpi-top"><span>Apontamentos</span><button class="aj" type="button" data-ajuda="kAvisos" aria-label="Ajuda: Apontamentos">?</button></div><b id="kAvisos">0</b><small>itens para conferir</small></div>
@@ -794,7 +794,7 @@ function aplicarLinhas(linhas, mudados){
   contar($('#kAvisos'), r.meta.vlz_avisos);
   const ind = V.indicadores(linhas, E.ibge || []);
   contar($('#kAcoes'), ind.acoesPostuladas); contar($('#kLiminares'), ind.liminaresDeferidas);
-  $('#kAcoesSub').textContent = `em ${nf.format(ind.processosComAcao)} processos administrativos`;
+  $('#kAcoesSub').textContent = 'processos com ação judicial postulada';
   $('#kLiminaresSub').textContent = `processos; ${nf.format(ind.liminaresCassadas)} cassadas ou revogadas depois`;
   $('#kMedia').textContent = V.moedaBR(ind.mediaSalarioAbaixo);
   $('#kMediaSub').textContent = `em ${nf.format(ind.vagasAbaixo)} vagas; piso médio ${V.moedaBR(ind.mediaPisoAbaixo)}`;
@@ -1489,9 +1489,9 @@ const AJUDA = {
     <p>Valor agora: <b>${agora('kVagas')} vagas</b>.</p>
     <div class="ex"><b>Exemplo real.</b> O processo Nº 2 (Pedro Canário/ES) tem o salário <code>R$ 2.774,67;R$ 3.699,56; respectivamente</code>. São 2 salários, então são 2 vagas: Engenheiro Ambiental e Engenheiro Agrônomo.</div>`],
   kAcoes: () => ['Cartão Ações judiciais postuladas', `
-    <p>Conta os números de ação judicial distintos nos processos com situação <b>Ação Judicial Postulada</b>. Dois processos na mesma ação contam 1 ação. Um processo com duas ações conta 2.</p>
-    <p>Valor agora: <b>${agora('kAcoes')} ações</b>, ${esc(agora('kAcoesSub'))}. Números desde ${esc(agora('kDataRef'))}.</p>
-    <div class="ex"><b>Exemplo real.</b> O processo Nº 3 (Floriano/PI) tem situação Ação Judicial Postulada e um número de ação. Ele soma 1 ação.</div>`],
+    <p>Conta os processos com situação <b>Ação Judicial Postulada</b>. Cada processo conta 1, mesmo com dois números de ação.</p>
+    <p>Valor agora: <b>${agora('kAcoes')}</b> ${esc(agora('kAcoesSub'))}. Números desde ${esc(agora('kDataRef'))}.</p>
+    <div class="ex"><b>Exemplo real.</b> O processo Nº 3 (Floriano/PI) tem situação Ação Judicial Postulada. Ele soma 1.</div>`],
   kLiminares: () => ['Cartão Liminares deferidas', `
     <p>Conta os processos com "Liminar deferida" no campo Desdobramento. Entram também as liminares cassadas ou revogadas depois; o cartão mostra quantas são.</p>
     <p>Valor agora: <b>${agora('kLiminares')}</b> ${esc(agora('kLiminaresSub'))}.</p>

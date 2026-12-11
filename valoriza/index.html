@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="../valoriza.js?v=3"></script>
+<script src="../valoriza.js?v=4"></script>
 <style>
 :root{
   --azul:#00509b; --azul-deep:#00396e; --ouro:#ba9705;
@@ -191,7 +191,7 @@ function desenharCartoes(){
   }
   $('#dataRef').textContent = ind.dataReferencia;
   $('#kAcoes').textContent = nf.format(ind.acoesPostuladas);
-  $('#kAcoesSub').textContent = `em ${nf.format(ind.processosComAcao)} processos administrativos`;
+  $('#kAcoesSub').textContent = 'processos com ação judicial postulada';
   $('#kLiminares').textContent = nf.format(ind.liminaresDeferidas);
   $('#kLiminaresSub').textContent = `processos; ${nf.format(ind.liminaresCassadas)} cassadas ou revogadas depois`;
   $('#kMedia').textContent = V.moedaBR(ind.mediaSalarioAbaixo);
@@ -261,7 +261,7 @@ $('#btCopiar').addEventListener('click', async () => {
 // ajuda em janela central: fecha com clique fora (apertar e soltar no véu), Esc ou Fechar
 const AJUDA = {
   denuncias: ['Denúncias recebidas', `<p>Total de denúncias que o Confea Valoriza recebeu desde a data do cartão. A equipe do Confea informa este número.</p><p>O total vale para o Brasil inteiro. Ele não tem divisão por estado e não muda com o filtro de estado.</p><p>Os processos administrativos são contados à parte, no cartão "Processos administrativos".</p>`],
-  acoes: ['Ações judiciais postuladas', `<p>Conta os números de ação judicial distintos nos processos com situação "Ação Judicial Postulada". Dois processos na mesma ação contam 1 ação. Um processo com duas ações conta 2.</p><div class="ex">Exemplo real: o processo Nº 3 (Floriano/PI) tem a ação 1008288-94.2025.4.01.4003. Ele soma 1 ação.</div>`],
+  acoes: ['Ações judiciais postuladas', `<p>Conta os processos com situação "Ação Judicial Postulada". Cada processo conta 1, mesmo com dois números de ação.</p><div class="ex">Exemplo real: o processo Nº 3 (Floriano/PI) tem a ação 1008288-94.2025.4.01.4003. Ele soma 1.</div>`],
   liminares: ['Liminares deferidas', `<p>Conta os processos com liminar deferida pela Justiça. Entram também as liminares cassadas ou revogadas depois; o cartão mostra quantas são.</p><div class="ex">Exemplo real: o processo Nº 49 (Bom Despacho/MG) teve liminar deferida. Ele soma 1 liminar.</div>`],
   media: ['Média dos salários abaixo do piso', `<p>Média do salário oferecido nas vagas que pagam menos que o piso da Lei 4.950-A/1966 para a jornada da vaga. O cartão mostra também o piso médio dessas vagas e quanto falta, em média, por vaga.</p><p>O piso usa o salário mínimo de 2022 (R$ 1.212,00), conforme as ADPFs 53, 149 e 171 do STF. Ex.: 40h por semana são 8h por dia: 8,5 salários mínimos, R$ 10.302,00.</p><div class="ex">Exemplo real: o processo Nº 1 (Cantanhede/MA) oferece Engenheiro Agrônomo, 20h, R$ 2.795,00. O piso para 20h é R$ 7.272,00. Essa vaga entra na média com R$ 2.795,00.</div>`],
   processos: ['Processos administrativos', `<p>Conta os processos administrativos do Confea registrados na base. Uma linha da lista é um processo.</p>`],
